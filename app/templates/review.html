@@ -1,0 +1,114 @@
+{% extends "main_base.html" %}
+
+{% block title %}发表评价 - {{ car.brand }} {{ car.model }}{% endblock %}
+
+{% block content %}
+<section class="container">
+    <div style="padding: 16px 0;">
+        <a href="{{ url_for('main.car_detail', car_id=car.id) }}" style="color: #e74c3c; font-size: 14px;">← 返回车辆详情</a>
+    </div>
+
+    <div class="inquiry-form" style="max-width: 600px;">
+        <h2 style="font-size: 24px; margin-bottom: 6px;">✍️ 发表评价</h2>
+        <p class="subtitle">{{ car.brand }} {{ car.model }} | {{ car.price }}万元</p>
+
+        <div style="background: #fff8e1; padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; color: #856404; font-size: 14px;">
+            <p>⭐ 您的评价将帮助其他用户了解车辆真实情况，请客观填写。</p>
+        </div>
+
+        <form method="post">
+            <div class="form-group">
+                <label>综合评分 *</label>
+                <div class="rating-stars" style="display: flex; gap: 8px; font-size: 32px;">
+                    {% for i in range(5, 0, -1) %}
+                    <label style="cursor: pointer; color: #ddd;">
+                        <input type="radio" name="rating" value="{{ i }}" style="display: none;" required>
+                        <span class="star" data-value="{{ i }}">★</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label>车辆状况 *</label>
+                    <div class="rating-stars" style="display: flex; gap: 8px; font-size: 28px;">
+                        {% for i in range(5, 0, -1) %}
+                        <label style="cursor: pointer; color: #ddd;">
+                            <input type="radio" name="car_rating" value="{{ i }}" style="display: none;" required>
+                            <span class="star" data-value="{{ i }}">★</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>商家服务 *</label>
+                    <div class="rating-stars" style="display: flex; gap: 8px; font-size: 28px;">
+                        {% for i in range(5, 0, -1) %}
+                        <label style="cursor: pointer; color: #ddd;">
+                            <input type="radio" name="service_rating" value="{{ i }}" style="display: none;" required>
+                            <span class="star" data-value="{{ i }}">★</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="content">评价内容</label>
+                <textarea id="content" name="content" rows="5" placeholder="请分享您对这辆车和我们服务的真实感受..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px;">提交评价</button>
+        </form>
+    </div>
+</section>
+
+<script>
+document.querySelectorAll('.rating-stars').forEach(group => {
+    const stars = group.querySelectorAll('.star');
+    const radioInputs = group.querySelectorAll('input[type="radio"]');
+
+    stars.forEach(star => {
+        star.addEventListener('mouseover', function() {
+            const value = parseInt(this.dataset.value);
+            stars.forEach(s => {
+                if (parseInt(s.dataset.value) <= value) {
+                    s.style.color = '#f39c12';
+                } else {
+                    s.style.color = '#ddd';
+                }
+            });
+        });
+
+        star.addEventListener('click', function() {
+            const value = parseInt(this.dataset.value);
+            radioInputs.forEach(r => {
+                if (parseInt(r.value) === value) {
+                    r.checked = true;
+                }
+            });
+            stars.forEach(s => {
+                if (parseInt(s.dataset.value) <= value) {
+                    s.style.color = '#f39c12';
+                } else {
+                    s.style.color = '#ddd';
+                }
+            });
+        });
+    });
+
+    group.addEventListener('mouseleave', function() {
+        const checked = group.querySelector('input[type="radio"]:checked');
+        const value = checked ? parseInt(checked.value) : 0;
+        stars.forEach(s => {
+            if (parseInt(s.dataset.value) <= value) {
+                s.style.color = '#f39c12';
+            } else {
+                s.style.color = '#ddd';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

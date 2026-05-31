@@ -1,0 +1,83 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ '添加车辆' if not car else '编辑车辆' }} - 管理后台{% endblock %}
+
+{% block content %}
+<h1>{{ '添加车辆' if not car else '编辑车辆' }}</h1>
+
+<div class="car-form">
+    <form method="post" enctype="multipart/form-data">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="brand">品牌 *</label>
+                <input type="text" id="brand" name="brand" required value="{{ car.brand if car else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="model">车型 *</label>
+                <input type="text" id="model" name="model" required value="{{ car.model if car else '' }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="year">上牌年份 *</label>
+                <input type="number" id="year" name="year" required min="2000" max="2026" value="{{ car.year if car else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="mileage">里程(万公里) *</label>
+                <input type="number" id="mileage" name="mileage" required step="0.1" min="0" value="{{ car.mileage if car else '' }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label for="price">价格(万元) *</label>
+                <input type="number" id="price" name="price" required step="0.1" min="0" value="{{ car.price if car else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="status">车辆状态</label>
+                <select id="status" name="status">
+                    <option value="active" {% if car and car.status == 'active' %}selected{% endif %}>在售</option>
+                    <option value="reserved" {% if car and car.status == 'reserved' %}selected{% endif %}>已预定</option>
+                    <option value="sold" {% if car and car.status == 'sold' %}selected{% endif %}>已售出</option>
+                    <option value="inactive" {% if car and car.status == 'inactive' %}selected{% endif %}>已下架</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="image">主图</label>
+            <input type="file" id="image" name="image" accept="image/*">
+            {% if car and car.image != 'default.jpg' %}
+            <div class="image-preview">
+                <img src="{{ url_for('static', filename='uploads/' + car.image) }}" alt="当前主图">
+            </div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="gallery_images">图片画廊（可多选，按住Ctrl选择多张）</label>
+            <input type="file" id="gallery_images" name="gallery_images" accept="image/*" multiple>
+            {% if car and car.images %}
+            <div style="margin-top: 12px;">
+                <div style="margin-bottom: 8px; font-size: 14px; color: #666;">已有图片（可删除）:</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                    {% for img in car.images %}
+                    <div style="text-align: center;">
+                        <img src="{{ url_for('static', filename='uploads/' + img.filename) }}" style="width: 80px; height: 60px; object-fit: cover; border-radius: 4px;">
+                        <form method="post" action="{{ url_for('admin.delete_car_image', car_id=car.id, image_id=img.id) }}" style="margin-top: 4px;">
+                            <button type="submit" class="btn btn-danger btn-sm" style="padding: 2px 8px; font-size: 12px;">删除</button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <div class="form-group">
+            <label for="description">车辆描述</label>
+            <textarea id="description" name="description" rows="5">{{ car.description if car else '' }}</textarea>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+            <button type="submit" class="btn btn-primary">{{ '添加车辆' if not car else '保存修改' }}</button>
+            <a href="{{ url_for('admin.cars') }}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

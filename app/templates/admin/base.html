@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}管理后台 - 二手车商城{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">🚗 管理后台</div>
+            <ul class="sidebar-nav">
+                <li><a href="{{ url_for('admin.dashboard') }}" {% if request.endpoint == 'admin.dashboard' %}class="active"{% endif %}>📊 仪表盘</a></li>
+                <li><a href="{{ url_for('admin.cars') }}" {% if 'admin.cars' in request.endpoint %}class="active"{% endif %}>🚘 车辆管理</a></li>
+                <li><a href="{{ url_for('admin.inquiries') }}" {% if request.endpoint == 'admin.inquiries' %}class="active"{% endif %}>📋 咨询记录</a></li>
+                <li><a href="{{ url_for('admin.appointments') }}" {% if request.endpoint == 'admin.appointments' or request.endpoint == 'admin.update_appointment_status' %}class="active"{% endif %}>📅 预约管理</a></li>
+                <li><a href="{{ url_for('admin.logout') }}">🚪 退出登录</a></li>
+            </ul>
+        </aside>
+        <main class="admin-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{% extends "main_base.html" %}
+
+{% block title %}车辆对比 - 二手车商城{% endblock %}
+
+{% block content %}
+<section class="container" style="padding: 24px 0;">
+    <h1 style="font-size: 24px; margin-bottom: 20px;">
+        车辆对比
+        {% if cars %}
+        <span style="font-size: 14px; color: #999; font-weight: 400; margin-left: 12px;">已选择 {{ cars|length }} 辆车（最多3辆）</span>
+        {% endif %}
+    </h1>
+
+    {% if cars %}
+    <div style="background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 20px; display: flex; justify-content: flex-end; gap: 12px;">
+        <a href="{{ url_for('main.index') }}" class="btn btn-secondary btn-sm">+ 添加对比车辆</a>
+        <form method="post" action="{{ url_for('main.clear_compare') }}">
+            <button type="submit" class="btn btn-outline btn-sm">清空对比</button>
+        </form>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table class="compare-table" style="width: 100%; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border-collapse: collapse;">
+            <thead>
+                <tr style="background: #f8f9fa;">
+                    <th style="padding: 16px; text-align: left; border-bottom: 1px solid #eee; width: 140px; color: #666; font-weight: 500;">对比项</th>
+                    {% for car in cars %}
+                    <th style="padding: 16px; text-align: center; border-bottom: 1px solid #eee; min-width: 260px;">
+                        <div style="position: relative;">
+                            <a href="{{ url_for('main.car_detail', car_id=car.id) }}">
+                                <img src="{{ url_for('static', filename='uploads/' + car.image) }}" style="width: 100%; max-width: 240px; height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;">
+                                <div style="font-size: 16px; font-weight: 600; color: #222;">{{ car.brand }} {{ car.model }}</div>
+                                <div style="font-size: 20px; font-weight: 700; color: #e74c3c; margin: 6px 0;">{{ car.price }} 万元</div>
+                            </a>
+                            <form method="post" action="{{ url_for('main.remove_from_compare', car_id=car.id) }}" style="margin-top: 8px;">
+                                <button type="submit" class="btn btn-secondary btn-sm" style="font-size: 12px;">移除</button>
+                            </form>
+                        </div>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f0f0f0; color: #666; background: #fafafa;">品牌</td>
+                    {% for car in cars %}
+                    <td style="padding: 14px 16px; text-align: center; border-bottom: 1px solid #f0f0f0;">{{ car.brand }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f0f0f0; color: #666; background: #fafafa;">车型</td>
+                    {% for car in cars %}
+                    <td style="padding: 14px 16px; text-align: center; border-bottom: 1px solid #f0f0f0;">{{ car.model }}</td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f0f0f0; color: #666; background: #fafafa;">上牌年份</td>
+                    {% for car in cars %}
+                    <td style="padding: 14px 16px; text-align: center; border-bottom: 1px solid #f0f0f0;">
+                        {% set min_year = stats.min_year %}
+                        {% set max_year = stats.max_year %}
+                        <span style="color: {% if car.year == max_year %}#e74c3c{% endif %}; {% if car.year == max_year %}font-weight: 600;{% endif %}">{{ car.year }}年</span>
+                        {% if car.year == max_year %}<span style="display: inline-block; background: #e74c3c; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-left: 6px;">最新</span>{% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f0f0f0; color: #666; background: #fafafa;">行驶里程</td>
+                    {% for car in cars %}
+                    <td style="padding: 14px 16px; text-align: center; border-bottom: 1px solid #f0f0f0;">
+                        {% set min_mileage = stats.min_mileage %}
+                        <span style="color: {% if car.mileage == min_mileage %}#27ae60{% endif %}; {% if car.mileage == min_mileage %}font-weight: 600;{% endif %}">{{ car.mileage }}万公里</span>
+                        {% if car.mileage == min_mileage %}<span style="display: inline-block; background: #27ae60; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-left: 6px;">最少</span>{% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f0f0f0; color: #666; background: #fafafa;">售价</td>
+                    {% for car in cars %}
+                    <td style="padding: 14px 16px; text-align: center; border-bottom: 1px solid #f0f0f0;">
+                        {% set min_price = stats.min_price %}
+                        <span style="color: {% if car.price == min_price %}#e74c3c{% endif %}; {% if car.price == min_price %}font-weight: 600;{% endif %}">{{ car.price }}万元</span>
+                        {% if car.price == min_price %}<span style="display: inline-block; background: #e74c3c; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-left: 6px;">最低价</span>{% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f0f0f0; color: #666; background: #fafafa;">平均评分</td>
+                    {% for car in cars %}
+                    <td style="padding: 14px 16px; text-align: center; border-bottom: 1px solid #f0f0f0;">
+                        {% set rating = stats.avg_ratings.get(car.id, 0) %}
+                        {% set review_count = stats.review_counts.get(car.id, 0) %}
+                        {% if rating > 0 %}
+                        {% set max_rating = stats.max_rating %}
+                        <span style="color: {% if rating == max_rating %}#f39c12{% endif %}; {% if rating == max_rating %}font-weight: 600;{% endif %}">★ {{ rating }} ({{ review_count }}条)</span>
+                        {% if rating == max_rating %}<span style="display: inline-block; background: #f39c12; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-left: 6px;">最高</span>{% endif %}
+                        {% else %}
+                        <span style="color: #999;">暂无评价</span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="padding: 14px 16px; border-bottom: 1px solid #f0f0f0; color: #666; background: #fafafa;">状态</td>
+                    {% for car in cars %}
+                    <td style="padding: 14px 16px; text-align: center; border-bottom: 1px solid #f0f0f0;">
+                        <span class="status-badge {{ 'active' if car.is_active else 'inactive' }}">{{ '在售' if car.is_active else '已下架' }}</span>
+                    </td>
+                    {% endfor %}
+                </tr>
+                <tr>
+                    <td style="padding: 14px 16px; color: #666; background: #fafafa;">操作</td>
+                    {% for car in cars %}
+                    <td style="padding: 14px 16px; text-align: center;">
+                        <a href="{{ url_for('main.car_detail', car_id=car.id) }}" class="btn btn-primary btn-sm">查看详情</a>
+                    </td>
+                    {% endfor %}
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">⚖️</div>
+        <p>暂无对比车辆</p>
+        <p style="color: #999; font-size: 14px; margin-top: 8px;">在车辆列表中点击"对比"按钮，最多可选择3辆车进行对比</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary" style="margin-top: 16px;">去选车</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "main_base.html" %}
+
+{% block title %}预约看车 - {{ car.brand }} {{ car.model }}{% endblock %}
+
+{% block content %}
+<section class="container">
+    <div style="padding: 16px 0;">
+        <a href="{{ url_for('main.car_detail', car_id=car.id) }}" style="color: #e74c3c; font-size: 14px;">← 返回车辆详情</a>
+    </div>
+
+    <div class="inquiry-form" style="max-width: 600px;">
+        <h2 style="font-size: 24px; margin-bottom: 6px;">📅 预约看车</h2>
+        <p class="subtitle">{{ car.brand }} {{ car.model }} | {{ car.price }}万元</p>
+
+        <div style="background: #f0f8ff; padding: 14px 18px; border-radius: 8px; margin-bottom: 24px; color: #0c5460; font-size: 14px;">
+            <p>💡 预约成功后，我们的销售顾问会在30分钟内与您电话确认，请保持手机畅通。</p>
+        </div>
+
+        <form method="post">
+            <div class="form-group">
+                <label for="name">您的姓名 *</label>
+                <input type="text" id="name" name="name" required value="{{ current_username if is_user else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="phone">联系电话 *</label>
+                <input type="tel" id="phone" name="phone" required value="{{ current_user_phone if is_user else '' }}">
+            </div>
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="form-group">
+                    <label for="appointment_date">看车日期 *</label>
+                    <input type="date" id="appointment_date" name="appointment_date" required>
+                </div>
+                <div class="form-group">
+                    <label for="appointment_time">看车时间 *</label>
+                    <select id="appointment_time" name="appointment_time" required>
+                        <option value="">请选择时段</option>
+                        {% for slot in time_slots %}
+                        <option value="{{ slot }}">{{ slot }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="message">备注说明</label>
+                <textarea id="message" name="message" placeholder="如有特殊要求请填写，如：需要试驾、带家人一起等"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px;">提交预约</button>
+        </form>
+    </div>
+</section>
+
+<script>
+    const dateInput = document.getElementById('appointment_date');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.min = today;
+    dateInput.value = today;
+</script>
+{% endblock %}

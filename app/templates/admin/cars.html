@@ -1,0 +1,126 @@
+{% extends "admin/base.html" %}
+
+{% block title %}车辆管理 - 管理后台{% endblock %}
+
+{% block content %}
+<h1>车辆管理</h1>
+
+<div class="toolbar">
+    <div style="display: flex; gap: 12px; align-items: center;">
+        <span>共 {{ pagination.total }} 辆车</span>
+        <div class="filter-group" style="display: flex; gap: 8px;">
+            <a href="{{ url_for('admin.cars', status='all') }}" class="btn btn-sm {{ 'btn-primary' if status == 'all' else 'btn-secondary' }}">全部</a>
+            <a href="{{ url_for('admin.cars', status='active') }}" class="btn btn-sm {{ 'btn-success' if status == 'active' else 'btn-secondary' }}">在售</a>
+            <a href="{{ url_for('admin.cars', status='reserved') }}" class="btn btn-sm {{ 'btn-warning' if status == 'reserved' else 'btn-secondary' }}">已预定</a>
+            <a href="{{ url_for('admin.cars', status='sold') }}" class="btn btn-sm {{ 'btn-danger' if status == 'sold' else 'btn-secondary' }}">已售出</a>
+        </div>
+    </div>
+    <a href="{{ url_for('admin.add_car') }}" class="btn btn-primary">+ 添加车辆</a>
+</div>
+
+{% if cars %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>图片</th>
+            <th>品牌</th>
+            <th>车型</th>
+            <th>年份</th>
+            <th>里程(万km)</th>
+            <th>价格(万)</th>
+            <th>浏览量</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for car in cars %}
+        <tr>
+            <td><img class="car-thumb" src="{{ url_for('static', filename='uploads/' + car.image) }}" alt="{{ car.brand }}"></td>
+            <td>{{ car.brand }}</td>
+            <td>{{ car.model }}</td>
+            <td>{{ car.year }}</td>
+            <td>{{ car.mileage }}</td>
+            <td style="color: #e74c3c; font-weight: 600;">{{ car.price }}</td>
+            <td>{{ car.view_count }}</td>
+            <td>
+                <span class="status-badge" style="background: {{ '#d4edda' if car.status == 'active' else '#fff3cd' if car.status == 'reserved' else '#f8d7da' if car.status == 'sold' else '#e2e3e5' }}; color: {{ '#155724' if car.status == 'active' else '#856404' if car.status == 'reserved' else '#721c24' if car.status == 'sold' else '#383d41' }};">
+                    {{ car.status_text }}
+                </span>
+            </td>
+            <td>
+                <div class="actions-cell">
+                    <a href="{{ url_for('admin.edit_car', car_id=car.id) }}" class="btn btn-warning btn-sm">编辑</a>
+                    <div class="status-dropdown" style="display: inline-block; position: relative;">
+                        <button class="btn btn-sm btn-secondary" onclick="toggleStatusDropdown({{ car.id }})">状态▼</button>
+                        <div id="status-menu-{{ car.id }}" class="dropdown-menu" style="display: none; position: absolute; right: 0; top: 100%; background: #fff; border: 1px solid #ddd; border-radius: 4px; min-width: 120px; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+                            <form method="post" action="{{ url_for('admin.update_car_status', car_id=car.id) }}">
+                                <button type="submit" name="status" value="active" style="width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">在售</button>
+                            </form>
+                            <form method="post" action="{{ url_for('admin.update_car_status', car_id=car.id) }}">
+                                <button type="submit" name="status" value="reserved" style="width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">已预定</button>
+                            </form>
+                            <form method="post" action="{{ url_for('admin.update_car_status', car_id=car.id) }}">
+                                <button type="submit" name="status" value="sold" style="width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">已售出</button>
+                            </form>
+                            <form method="post" action="{{ url_for('admin.update_car_status', car_id=car.id) }}">
+                                <button type="submit" name="status" value="inactive" style="width: 100%; text-align: left; padding: 8px 12px; border: none; background: none; cursor: pointer;">已下架</button>
+                            </form>
+                        </div>
+                    </div>
+                    <form method="post" action="{{ url_for('admin.delete_car', car_id=car.id) }}" style="display:inline;" onsubmit="return confirm('确定要删除这辆车吗？')">
+                        <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<script>
+function toggleStatusDropdown(carId) {
+    const menu = document.getElementById('status-menu-' + carId);
+    document.querySelectorAll('.dropdown-menu').forEach(m => {
+        if (m !== menu) m.style.display = 'none';
+    });
+    menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+}
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.status-dropdown')) {
+        document.querySelectorAll('.dropdown-menu').forEach(m => m.style.display = 'none');
+    }
+});
+</script>
+
+{% if pagination.pages > 1 %}
+<div class="pagination">
+    {% if pagination.has_prev %}
+    <a href="{{ url_for('admin.cars', page=pagination.prev_num, status=status) }}">上一页</a>
+    {% else %}
+    <span class="disabled">上一页</span>
+    {% endif %}
+
+    {% for p in pagination.iter_pages() %}
+        {% if p %}
+        <a href="{{ url_for('admin.cars', page=p, status=status) }}" {% if p == pagination.page %}class="active"{% endif %}>{{ p }}</a>
+        {% else %}
+        <span>...</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if pagination.has_next %}
+    <a href="{{ url_for('admin.cars', page=pagination.next_num, status=status) }}">下一页</a>
+    {% else %}
+    <span class="disabled">下一页</span>
+    {% endif %}
+</div>
+{% endif %}
+{% else %}
+<div class="empty-state">
+    <div class="icon">🚘</div>
+    <p>暂无车辆数据</p>
+    <a href="{{ url_for('admin.add_car') }}" class="btn btn-primary" style="margin-top: 16px;">添加第一辆车</a>
+</div>
+{% endif %}
+{% endblock %}

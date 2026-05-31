@@ -1,0 +1,65 @@
+{% extends "admin/base.html" %}
+
+{% block title %}咨询记录 - 管理后台{% endblock %}
+
+{% block content %}
+<h1>咨询记录</h1>
+
+{% if inquiries %}
+<table class="admin-table">
+    <thead>
+        <tr>
+            <th>咨询车辆</th>
+            <th>咨询人</th>
+            <th>联系电话</th>
+            <th>留言内容</th>
+            <th>咨询时间</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for inq in inquiries %}
+        <tr>
+            <td>
+                <a href="{{ url_for('main.car_detail', car_id=inq.car_id) }}" style="color: #e74c3c;">
+                    {{ inq.car.brand }} {{ inq.car.model }}
+                </a>
+            </td>
+            <td>{{ inq.name }}</td>
+            <td>{{ inq.phone }}</td>
+            <td>{{ inq.message if inq.message else '-' }}</td>
+            <td>{{ inq.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if pagination.pages > 1 %}
+<div class="pagination">
+    {% if pagination.has_prev %}
+    <a href="{{ url_for('admin.inquiries', page=pagination.prev_num) }}">上一页</a>
+    {% else %}
+    <span class="disabled">上一页</span>
+    {% endif %}
+
+    {% for p in pagination.iter_pages() %}
+        {% if p %}
+        <a href="{{ url_for('admin.inquiries', page=p) }}" {% if p == pagination.page %}class="active"{% endif %}>{{ p }}</a>
+        {% else %}
+        <span>...</span>
+        {% endif %}
+    {% endfor %}
+
+    {% if pagination.has_next %}
+    <a href="{{ url_for('admin.inquiries', page=pagination.next_num) }}">下一页</a>
+    {% else %}
+    <span class="disabled">下一页</span>
+    {% endif %}
+</div>
+{% endif %}
+{% else %}
+<div class="empty-state">
+    <div class="icon">📋</div>
+    <p>暂无咨询记录</p>
+</div>
+{% endif %}
+{% endblock %}

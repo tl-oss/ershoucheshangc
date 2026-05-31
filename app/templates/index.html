@@ -1,0 +1,113 @@
+{% extends "main_base.html" %}
+
+{% block title %}二手车商城 - 优质二手车交易平台{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1>🚗 优质二手车 尽在商城</h1>
+        <p>严格筛选，品质保障，让您买车更放心</p>
+    </div>
+</section>
+
+<section class="filter-bar">
+    <div class="container">
+        <form class="filter-form" method="get" action="{{ url_for('main.index') }}">
+            <input type="text" name="keyword" placeholder="搜索品牌、车型..." value="{{ keyword or '' }}">
+            <select name="brand">
+                <option value="">全部品牌</option>
+                {% for b in brands %}
+                <option value="{{ b }}" {% if selected_brand == b %}selected{% endif %}>{{ b }}</option>
+                {% endfor %}
+            </select>
+            <input type="number" name="min_price" placeholder="最低价格(万)" step="0.1" value="{{ min_price or '' }}">
+            <input type="number" name="max_price" placeholder="最高价格(万)" step="0.1" value="{{ max_price or '' }}">
+            <button type="submit" class="btn btn-primary">筛选</button>
+            <a href="{{ url_for('main.index') }}" class="btn btn-secondary">重置</a>
+        </form>
+    </div>
+</section>
+
+    {% if compare_list %}
+    <div style="background: #fff8e1; padding: 12px 20px; margin: 16px 0; border-radius: 6px; display: flex; align-items: center; justify-content: space-between;">
+        <span>已选择 <strong>{{ compare_list|length }}</strong> 辆车加入对比</span>
+        <div style="display: flex; gap: 8px;">
+            <a href="{{ url_for('main.compare') }}" class="btn btn-primary btn-sm">查看对比</a>
+            <form method="post" action="{{ url_for('main.clear_compare') }}" style="display:inline;">
+                <button type="submit" class="btn btn-secondary btn-sm">清空</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+<section class="container">
+    {% if cars %}
+    <div class="car-grid">
+        {% for car in cars %}
+        <div class="car-card">
+            <a href="{{ url_for('main.car_detail', car_id=car.id) }}" style="display: block;">
+                <img class="card-image" src="{{ url_for('static', filename='uploads/' + car.image) }}" alt="{{ car.brand }} {{ car.model }}">
+            </a>
+            <div class="card-body">
+                <a href="{{ url_for('main.car_detail', car_id=car.id) }}" style="display: block;">
+                    <div class="card-title">{{ car.brand }} {{ car.model }}</div>
+                    <div class="card-price">{{ car.price }}<small> 万元</small></div>
+                    <div class="card-meta">
+                        <span>📅 {{ car.year }}年</span>
+                        <span>🛣️ {{ car.mileage }}万公里</span>
+                        <span>🏷️ {{ car.brand }}</span>
+                        {% if car.avg_rating() > 0 %}
+                        <span style="color: #f39c12;">★ {{ car.avg_rating() }}</span>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="card-actions" style="display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap;">
+                    {% if is_user %}
+                    <form method="post" action="{{ url_for('main.toggle_favorite', car_id=car.id) }}" style="flex:1; min-width: 70px;">
+                        <button type="submit" class="btn btn-sm {{ 'btn-warning' if car.id in favorite_car_ids else 'btn-outline' }}" style="width: 100%;">
+                            {{ '★ 已收藏' if car.id in favorite_car_ids else '☆ 收藏' }}
+                        </button>
+                    </form>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('main.add_to_compare', car_id=car.id) }}" style="flex:1; min-width: 70px;">
+                        <button type="submit" class="btn btn-sm {{ 'btn-primary' if car.id in compare_list else 'btn-secondary' }}" style="width: 100%;" {% if car.id in compare_list %}disabled{% endif %}>
+                            {{ '✓ 已加入' if car.id in compare_list else '对比' }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">🔍</div>
+        <p>暂无符合条件的车辆</p>
+    </div>
+    {% endif %}
+
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('main.index', page=pagination.prev_num, keyword=keyword, brand=selected_brand, min_price=min_price, max_price=max_price) }}">上一页</a>
+        {% else %}
+        <span class="disabled">上一页</span>
+        {% endif %}
+
+        {% for p in pagination.iter_pages() %}
+            {% if p %}
+            <a href="{{ url_for('main.index', page=p, keyword=keyword, brand=selected_brand, min_price=min_price, max_price=max_price) }}" {% if p == pagination.page %}class="active"{% endif %}>{{ p }}</a>
+            {% else %}
+            <span>...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('main.index', page=pagination.next_num, keyword=keyword, brand=selected_brand, min_price=min_price, max_price=max_price) }}">下一页</a>
+        {% else %}
+        <span class="disabled">下一页</span>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

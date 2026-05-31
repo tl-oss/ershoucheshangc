@@ -1,0 +1,225 @@
+{% extends "admin/base.html" %}
+
+{% block title %}数据仪表盘 - 管理后台{% endblock %}
+
+{% block content %}
+<h1>📊 数据仪表盘</h1>
+
+<div class="stat-cards">
+    <div class="stat-card red">
+        <div class="stat-label">车辆总数</div>
+        <div class="stat-value">{{ total_cars }}</div>
+    </div>
+    <div class="stat-card green">
+        <div class="stat-label">在售车辆</div>
+        <div class="stat-value">{{ active_cars }}</div>
+    </div>
+    <div class="stat-card" style="background: #fce4ec;">
+        <div class="stat-label">已售出</div>
+        <div class="stat-value" style="color: #e91e63;">{{ sold_cars }}</div>
+    </div>
+    <div class="stat-card" style="background: #fff3e0;">
+        <div class="stat-label">已预定</div>
+        <div class="stat-value" style="color: #ff9800;">{{ reserved_cars }}</div>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-label">总浏览量</div>
+        <div class="stat-value">{{ total_views }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">咨询总数</div>
+        <div class="stat-value" style="color: #9c27b0;">{{ total_inquiries }}</div>
+    </div>
+    <div class="stat-card" style="background: #e8f5e9;">
+        <div class="stat-label">预约总数</div>
+        <div class="stat-value" style="color: #4caf50;">{{ total_appointments }}</div>
+    </div>
+    <div class="stat-card" style="background: #fff8e1;">
+        <div class="stat-label">待确认预约</div>
+        <div class="stat-value" style="color: #ff9800;">{{ pending_appointments }}</div>
+    </div>
+</div>
+
+<div class="charts-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 30px;">
+    <div class="chart-card" style="background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+        <h3 style="margin-bottom: 20px; font-size: 18px;">📈 近7天咨询/预约趋势</h3>
+        <canvas id="trendChart" height="250"></canvas>
+    </div>
+    <div class="chart-card" style="background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+        <h3 style="margin-bottom: 20px; font-size: 18px;">🏷️ 品牌分布</h3>
+        <canvas id="brandChart" height="250"></canvas>
+    </div>
+</div>
+
+<div class="chart-card" style="background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-bottom: 30px;">
+    <h3 style="margin-bottom: 20px; font-size: 18px;">🔥 热门车型 (按浏览量)</h3>
+    <canvas id="popularChart" height="180"></canvas>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 30px;">
+    <div>
+        <h2 style="font-size: 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+            <span>最新咨询</span>
+            <a href="{{ url_for('admin.inquiries') }}" class="btn btn-sm btn-secondary">查看全部</a>
+        </h2>
+        {% if recent_inquiries %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>车辆</th>
+                    <th>咨询人</th>
+                    <th>电话</th>
+                    <th>时间</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inq in recent_inquiries %}
+                <tr>
+                    <td>{{ inq.car.brand }} {{ inq.car.model[:6] }}</td>
+                    <td>{{ inq.name }}</td>
+                    <td>{{ inq.phone }}</td>
+                    <td>{{ inq.created_at.strftime('%m-%d %H:%M') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state" style="padding: 30px; background: #fff; border-radius: 10px;">
+            <p>暂无咨询记录</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div>
+        <h2 style="font-size: 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+            <span>最新预约</span>
+            <a href="{{ url_for('admin.appointments') }}" class="btn btn-sm btn-secondary">查看全部</a>
+        </h2>
+        {% if recent_appointments %}
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>车辆</th>
+                    <th>客户</th>
+                    <th>时间</th>
+                    <th>状态</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in recent_appointments %}
+                <tr>
+                    <td>{{ appt.car.brand }} {{ appt.car.model[:6] }}</td>
+                    <td>{{ appt.name }}</td>
+                    <td>{{ appt.appointment_date }} {{ appt.appointment_time }}</td>
+                    <td><span class="status-badge {{ 'active' if appt.status == 'confirmed' else '' }}" style="background: {{ '#d4edda' if appt.status == 'confirmed' else '#fff3cd' if appt.status == 'pending' else '#d1ecf1' if appt.status == 'completed' else '#f8d7da' }}; color: {{ '#155724' if appt.status == 'confirmed' else '#856404' if appt.status == 'pending' else '#0c5460' if appt.status == 'completed' else '#721c24' }};">{{ appt.status_text }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state" style="padding: 30px; background: #fff; border-radius: 10px;">
+            <p>暂无预约记录</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div style="background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+    <h2 style="font-size: 18px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <span>📥 数据导出</span>
+    </h2>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <a href="{{ url_for('admin.export_cars') }}" class="btn btn-primary">📊 导出车辆列表 Excel</a>
+        <a href="{{ url_for('admin.export_inquiries') }}" class="btn btn-success">📋 导出咨询记录 Excel</a>
+        <a href="{{ url_for('admin.export_appointments') }}" class="btn btn-secondary">📅 导出预约记录 Excel</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const trendLabels = {{ inquiry_trend | map(attribute='date') | list | tojson }};
+const inquiryData = {{ inquiry_trend | map(attribute='count') | list | tojson }};
+const appointmentData = {{ appointment_trend | map(attribute='count') | list | tojson }};
+
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+        labels: trendLabels,
+        datasets: [
+            {
+                label: '咨询量',
+                data: inquiryData,
+                borderColor: '#e74c3c',
+                backgroundColor: 'rgba(231, 76, 60, 0.1)',
+                fill: true,
+                tension: 0.4
+            },
+            {
+                label: '预约量',
+                data: appointmentData,
+                borderColor: '#3498db',
+                backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                fill: true,
+                tension: 0.4
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'top' }
+        },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 } }
+        }
+    }
+});
+
+const brandLabels = {{ brand_stats | map(attribute='0') | list | tojson }};
+const brandValues = {{ brand_stats | map(attribute='1') | list | tojson }};
+const brandColors = ['#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6', '#1abc9c', '#e67e22', '#34495e'];
+
+new Chart(document.getElementById('brandChart'), {
+    type: 'doughnut',
+    data: {
+        labels: brandLabels,
+        datasets: [{
+            data: brandValues,
+            backgroundColor: brandColors.slice(0, brandLabels.length)
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'right' }
+        }
+    }
+});
+
+const popularLabels = {{ popular_cars[:7] | map(attribute='model') | list | tojson }};
+const popularViews = {{ popular_cars[:7] | map(attribute='view_count') | list | tojson }};
+
+new Chart(document.getElementById('popularChart'), {
+    type: 'bar',
+    data: {
+        labels: popularLabels,
+        datasets: [{
+            label: '浏览量',
+            data: popularViews,
+            backgroundColor: 'rgba(231, 76, 60, 0.7)',
+            borderColor: '#e74c3c',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
+{% endblock %}
